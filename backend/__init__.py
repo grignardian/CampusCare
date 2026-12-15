@@ -1,0 +1,1 @@
+"""CampusCare backend package."""

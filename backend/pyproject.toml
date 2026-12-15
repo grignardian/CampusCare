@@ -1,0 +1,5 @@
+[project]
+name = "campuscare-helpdesk"
+version = "1.0.0"
+requires-python = ">=3.10"
+description = "Campus support desk service exposed through GraftCode Gateway and MCP"

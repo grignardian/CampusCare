@@ -1,0 +1,14 @@
+FROM python:3.13-bookworm
+
+WORKDIR /usr/app
+COPY backend /usr/app/backend
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && curl -fsSL https://grft.dev/get/gg | sh \
+    && dpkg -i gg.deb \
+    && rm -f gg.deb \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV CAMPUSCARE_DB=/data/campuscare.sqlite3
+EXPOSE 80 81
+CMD ["gg", "--modules", "./backend/"]

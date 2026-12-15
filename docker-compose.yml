@@ -1,0 +1,27 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8002:8000"
+    volumes:
+      - campuscare_data:/data
+    restart: unless-stopped
+
+  graftcode-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    ports:
+      - "8080:80"
+      - "8081:81"
+    environment:
+      GC_PROJECT_KEY: ${GC_PROJECT_KEY:-}
+      CAMPUSCARE_DB: /data/campuscare.sqlite3
+    volumes:
+      - campuscare_data:/data
+    restart: unless-stopped
+
+volumes:
+  campuscare_data:
