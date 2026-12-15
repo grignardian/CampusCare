@@ -11,4 +11,4 @@ RUN apt-get update \
 
 ENV CAMPUSCARE_DB=/data/campuscare.sqlite3
 EXPOSE 80 81
-CMD ["gg", "--modules", "./backend/"]
+CMD ["sh", "-c", "if [ -n \"$GC_PROJECT_KEY\" ]; then exec gg --modules ./backend/ --projectKey \"$GC_PROJECT_KEY\"; else exec gg --modules ./backend/; fi"]

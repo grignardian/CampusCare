@@ -45,7 +45,7 @@ For a project registered in the GraftCode portal, place the generated key in `.e
 set -a
 . ./.env
 set +a
-gg --modules ./backend/ --projectKey "$GC_PROJECT_KEY"
+./gg --modules ./backend/ --port 8080 --httpPort 8081 --projectKey "$GC_PROJECT_KEY"
 ```
 
 Never commit `.env` or share your project key. A local Gateway can be explored without a project key; the key is for stable project registration and publication.
@@ -58,11 +58,20 @@ Point an MCP-compatible client at the Gateway's HTTP MCP endpoint. For example, 
 {
   "mcpServers": {
     "campuscare": {
-      "url": "http://localhost:80/mcp"
+      "url": "http://localhost:8080/mcp"
     }
   }
 }
 ```
+
+### Example MCP agent prompts
+
+Once connected, prompt your AI agent or MCP client with tasks such as:
+
+- *"Search campus help articles for Wi-Fi connection issues."* (`search_help_articles`)
+- *"List all In progress tickets and summarize them."* (`list_tickets`)
+- *"Create an IT support ticket for Jordan Davis about CampusSecure dropping in Hall 3, then show the updated dashboard summary."* (`create_ticket`, `get_dashboard_summary`)
+- *"Move ticket CC-8F21A4 to In progress and add a reply from Campus IT."* (`update_ticket_status`, `add_reply`)
 
 The service exposes these methods as MCP tools through Gateway introspection; there are no hand-written MCP tool definitions or MCP wrapper functions:
 

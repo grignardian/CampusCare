@@ -93,6 +93,12 @@ def _ticket_dict(row: sqlite3.Row) -> dict[str, object]:
     return {key: row[key] for key in row.keys()}
 
 
+def _normalize_choice(value: str, allowed: set[str]) -> str:
+    """Match a user or agent value against allowed options case-insensitively."""
+    cleaned = " ".join(value.strip().replace("_", " ").split())
+    return next((valid for valid in allowed if valid.lower() == cleaned.lower()), cleaned)
+
+
 class HelpdeskService:
     """Typed operations for student support tickets and help articles."""
 
@@ -101,10 +107,7 @@ class HelpdeskService:
         """Create a support ticket and return its details as JSON."""
         name = student_name.strip()
         email = student_email.strip().lower()
-        category_value = next(
-            (valid for valid in _CATEGORIES if valid.lower() == category.strip().lower()),
-            category.strip(),
-        )
+        category_value = _normalize_choice(category, _CATEGORIES)
         subject_value = subject.strip()
         body = description.strip()
         if not name or len(name) > 100:
@@ -135,7 +138,7 @@ class HelpdeskService:
     @staticmethod
     def list_tickets(status: str = "", query: str = "") -> str:
         """List tickets, optionally filtering by status and a text query."""
-        status_value = status.strip().title()
+        status_value = _normalize_choice(status, _STATUSES) if status.strip() else ""
         if status_value and status_value not in _STATUSES:
             return _json({"ok": False, "error": "Status must be Open, In progress, or Resolved."})
         search = f"%{query.strip()}%"
@@ -181,7 +184,7 @@ class HelpdeskService:
     @staticmethod
     def update_ticket_status(ticket_id: str, status: str) -> str:
         """Set a ticket status to Open, In progress, or Resolved."""
-        key, value = ticket_id.strip().upper(), status.strip().title()
+        key, value = ticket_id.strip().upper(), _normalize_choice(status, _STATUSES)
         if value not in _STATUSES:
             return _json({"ok": False, "error": "Status must be Open, In progress, or Resolved."})
         with _connect() as db:
